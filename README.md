@@ -2,7 +2,7 @@
 
 A small bank client and server written with plain Java sockets. The server listens on port 14002, gives each connection its own thread, asks for a username and password, then reads commands one line at a time.
 
-The protocol in [protocol.txt](protocol.txt) lists the socket commands. `REGISTER`, `SHOWMYACCOUNTS`, `NEWACCOUNT`, `SHOWACTIVITY`, `SHOWACCOUNTDETAILS` and `TRANSFER` are implemented.
+The protocol in [protocol.txt](protocol.txt) lists the socket commands. `REGISTER`, `SHOWMYACCOUNTS`, `NEWACCOUNT`, `SHOWACTIVITY`, `SHOWACCOUNTDETAILS`, `TRANSFER` and `DEPOSIT` are implemented.
 
 ## Contents
 
@@ -42,6 +42,7 @@ bath_new_bank/
 │       ├── AccountActivityTest.java
 │       ├── AccountNumberTest.java
 │       ├── AccountDisplayAndNumberingTest.java
+│       ├── DepositTest.java
 │       ├── AccountStatusTest.java
 │       ├── ApproveAccountsTest.java
 │       ├── StaffTest.java
@@ -128,6 +129,7 @@ java -jar target/newbank-client.jar
 | `AccountActivityTest` | Activity is listed per account, never mixes customers, survives a restart, and a failed account creation changes nothing. |
 | `AccountNumberTest` | Old files get stable account numbers and Active status, new accounts get unique numbers, damaged account data is rejected. |
 | `AccountDisplayAndNumberingTest` | Large balances print as plain decimals, old accounts never reuse a saved number, and the decimal constructor rounds to cents. |
+| `DepositTest` | Deposits increase balance and return the updated balance, record activity, reject inactive/closed accounts, invalid amounts and missing accounts, roll back on save failure, and serialize concurrent deposits. |
 | `AccountStatusTest` | All four statuses survive a restart, new accounts start InReview, which statuses can send and receive, only empty accounts can be closed, closed accounts cannot be reopened, and a closed type can be opened again as a new account. |
 | `ApproveAccountsTest` | New accounts appear in `PENDING`, `APPROVE` makes them Active and usable, `REJECT` deletes them but keeps the customer, accounts with money can't be rejected, only InReview accounts can be reviewed, a failed save changes nothing, and customers can't use these commands. |
 | `StaffTest` | The default staff user, roles in the file, the staff menu at login and from `MENU`, `SETSTATUS` (every `FAIL` reason, saving, restarts), and that staff and customers can only use their own commands. |
@@ -233,7 +235,7 @@ When the server starts (when the first client connects, which is when `NewBank` 
 
 Other details:
 
-- **When it's written:** after every successful `REGISTER`, `NEWACCOUNT` or `TRANSFER`. The whole file is rewritten each time.
+- **When it's written:** after every successful `REGISTER`, `NEWACCOUNT`, `TRANSFER` or `DEPOSIT`. The whole file is rewritten each time.
 - **Format:** one customer per line, `id,username,full name,password,AccountName:balance:number:status[#txs];...,role`.
   The role is `CUSTOMER` or `STAFF`. Lines saved before roles existed have no role and load as customers.
   Optional transactions after `#` use `date~amount~beneficiary`, separated by `|`.
@@ -280,6 +282,7 @@ Everything is plain text over TCP, one message per line. After the username and 
 | `SHOWACTIVITY <AccountType>` | `SHOWACTIVITY Savings` | One line of transactions, e.g. `100.0 \| 2026-11-17 \| Bhagy; -20.0 \| 2026-11-18 \| Shop`, or `No transactions` / `FAIL: <reason>` | Yes |
 | `SHOWACCOUNTDETAILS` | `SHOWACCOUNTDETAILS` | Account type, number, status and balance, separated by semicolons | Yes |
 | `TRANSFER <FromType> <ReceivingAccountNumber> <Amount>` | `TRANSFER Savings 00000301 25.50` | `SUCCESS` or `FAIL: <reason>` | Yes |
+| `DEPOSIT <AccountType> <Amount>` | `DEPOSIT Savings 50.00` | `SUCCESS: New balance is <balance>` or `FAIL: <reason>` | Yes |
 | `MOVE <Amount> <From> <To>` | `MOVE 100 Main Savings` | `FAIL: MOVE is not implemented` | No |
 | `PAY <Person/Company> <Amount>` | `PAY John 100` | `SUCCESS` or `FAIL` | No, always `FAIL` |
 
