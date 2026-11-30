@@ -16,12 +16,11 @@ public class LoanRequest {
 	private List<LoanPayment> loanPayments;
 
 	// New Loan Request
-	public LoanRequest(Long loanRequestId, Customer customer, BigDecimal requestedAmount, BigDecimal currentDebt,
-			BigDecimal interestRate) {
+	public LoanRequest(Long loanRequestId, Customer customer, BigDecimal requestedAmount, BigDecimal interestRate) {
 		this.loanRequestId = loanRequestId;
 		this.customer = customer;
 		this.requestedAmount = Money.of(requestedAmount);
-		this.currentDebt = Money.of(currentDebt);
+		this.currentDebt = this.requestedAmount;
 		this.interestRate = interestRate;
 		this.active = false;
 		this.approved = false;

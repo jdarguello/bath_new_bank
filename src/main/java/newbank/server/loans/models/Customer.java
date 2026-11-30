@@ -17,6 +17,13 @@ public class Customer {
 		this.loanRequests = loanRequests;
 	}
 
+	public Customer(Long customerId, String name) {
+		this.customerId = customerId;
+		this.name = name;
+		this.accounts = List.of();
+		this.loanRequests = List.of();
+	}
+
 	public Customer(newbank.server.Customer customer) {
 		this.customerId = (long) customer.getId();
 		this.name = customer.getFullName();

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import newbank.server.loans.models.Customer;
+import newbank.server.loans.data.LoanMockData;
 import newbank.server.loans.models.Account;
 import newbank.server.loans.models.LoanPayment;
 import newbank.server.loans.models.LoanRequest;
@@ -16,6 +17,10 @@ public class LoanService implements LoanPaymentOperation, CustomerLoanOperations
 
 	public LoanService(List<Customer> customers) {
 		this.customers = customers;
+	}
+
+	public LoanService() {
+		this.customers = LoanMockData.getCustomers();
 	}
 
 	@Override
@@ -133,7 +138,7 @@ public class LoanService implements LoanPaymentOperation, CustomerLoanOperations
 		// 2. Estimate last loan ID
 		Long loanId = estimateLastLoanId();
 		// 3. Create new loan request with estimated ID
-		LoanRequest newLoan = new LoanRequest(loanId, customer, amount, amount, interestRate);
+		LoanRequest newLoan = new LoanRequest(loanId, customer, amount, interestRate);
 		// 4. Add new loan to customer's loan requests
 		customer.getLoanRequests().add(newLoan);
 		return newLoan;
