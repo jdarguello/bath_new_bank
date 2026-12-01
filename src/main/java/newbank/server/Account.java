@@ -1,17 +1,31 @@
 package newbank.server;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import lombok.Getter;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+@JsonPropertyOrder({"accountName", "balance", "accountNumber", "status", "transactions"})
 public class Account {
 
+	@Getter
+	@JsonIgnore
 	private Long accountId;
+	@Getter
 	private String accountName;
+	@JsonProperty("balance")
 	private BigDecimal balance;
+	@Getter
 	private String accountNumber;
+	@Getter
 	private Status status = Status.ACTIVE;
+	@Getter
+	@JsonIgnore
 	private Customer customer;
 	private ArrayList<Transaction> transactions = new ArrayList<>();
 
@@ -29,6 +43,9 @@ public class Account {
 		public String toString() {
 			return label;
 		}
+	}
+
+	Account() {
 	}
 
 	public Account(String accountName, double openingBalance) {
@@ -52,19 +69,11 @@ public class Account {
 		return shown.toPlainString();
 	}
 
-	public String getAccountNumber() {
-		return accountNumber;
-	}
-
 	void setAccountNumber(String accountNumber) {
 		if (!accountNumber.matches("[0-9]+")) {
 			throw new IllegalArgumentException("Account number must contain digits");
 		}
 		this.accountNumber = accountNumber;
-	}
-
-	public Status getStatus() {
-		return status;
 	}
 
 	// an account can only be closed once it is empty, and can't be reopened
@@ -87,11 +96,13 @@ public class Account {
 	// money can only go into a Loan account, as a repayment (TRANSFER to its
 	// number, or DEPOSIT Loan); it can't send money, be withdrawn from or receive
 	// a loan payout, so the money owed can't be spent
+	@JsonIgnore
 	public boolean isLoan() {
 		return LOAN_TYPE.equals(accountName);
 	}
 
 	// only Active accounts can deposit, withdraw or send a transfer
+	@JsonIgnore
 	public boolean isActive() {
 		return status == Status.ACTIVE;
 	}
@@ -108,11 +119,11 @@ public class Account {
 	}
 
 	public BigDecimal balanceAmount() {
-		return balance;
+		return balance.setScale(2, RoundingMode.UNNECESSARY);
 	}
 
 	void restore(BigDecimal balance, int transactionCount) {
-		this.balance = balance;
+		setBalance(balance);
 		transactions.subList(transactionCount, transactions.size()).clear();
 	}
 
@@ -136,14 +147,7 @@ public class Account {
 		this.customer = customer;
 	}
 
-	public Customer getCustomer() {
-		return customer;
-	}
-
-	public String getAccountName() {
-		return accountName;
-	}
-
+	@JsonIgnore
 	public double getBalance() {
 		return balance.doubleValue();
 	}
@@ -156,12 +160,12 @@ public class Account {
 		transactions.add(transaction);
 	}
 
-	public Long getAccountId() {
-		return accountId;
-	}
-
 	public String toString() {
 		return (accountName + ": " + format(balance));
+	}
+
+	public void setBalance(BigDecimal balance) {
+		this.balance = balance.setScale(2, RoundingMode.HALF_UP);
 	}
 
 }
