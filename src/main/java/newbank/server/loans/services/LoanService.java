@@ -185,4 +185,16 @@ public class LoanService implements LoanPaymentOperation, CustomerLoanOperations
 		return lastId + 1;
 	}
 
+	@Override
+	public Customer getCustomer(newbank.server.Customer customer) {
+		// 1. Find the customer in the list of customers
+		for (Customer c : customers) {
+			if (c.getCustomerId() == customer.getId()) {
+				return c;
+			}
+		}
+		// 2. If not found, throw an exception
+		throw new IllegalArgumentException("Customer not found");
+	}
+
 }

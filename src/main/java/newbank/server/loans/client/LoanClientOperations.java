@@ -1,7 +1,8 @@
 package newbank.server.loans.client;
-import newbank.server.CustomerID;
 import newbank.server.loans.services.LoanService;
 import newbank.server.loans.models.Customer;
+import newbank.server.loans.models.LoanRequest;
+
 import java.util.List;
 
 public class LoanClientOperations {
@@ -33,7 +34,7 @@ public class LoanClientOperations {
      * - Make study credit
      *      LOANOPERATIONS studyCredit <loanRequesId> 
      */
-    public String process(CustomerID customerID, String[] command) {
+    public String process(newbank.server.Customer customer, String[] command) {
         //Select the operation
         if (command.length < 3) {
             return "Invalid command. Please provide the correct number of arguments.";
@@ -41,26 +42,36 @@ public class LoanClientOperations {
         String operation = command[1];
         switch (operation) {
             case "isActive":
-                Boolean isActive = null;
-                try {
-                    isActive = this.isActive(command[2]);
-                } catch (Exception e) {
-                    return "Error checking loan status: " + e.getMessage();
-                }
-                return "Loan is " + (isActive ? "active" : "inactive");
+                return isActive(command[2]);
             case "request":
-                // Handle request operation
-                break;
+                return request(customer, command[2], command[3]);
             case "studyCredit":
-                // Handle studyCredit operation
-                break;
+                return studyCredit(command[2]);
             default:
                 return "Unknown command: " + operation;
         }
-        return "Operation processed successfully.";
     }
 
-    private boolean isActive(String loanRequestId) {
-        return loanService.activeLoan(Long.parseLong(loanRequestId));
+    private String isActive(String loanRequestId) {
+        Boolean isActive = null;
+        try {
+            isActive = loanService.activeLoan(Long.parseLong(loanRequestId));
+        } catch (Exception e) {
+            return "Error checking loan status: " + e.getMessage();
+        }
+        return "Loan is " + (isActive ? "active" : "inactive");
+    }
+
+    private String request(newbank.server.Customer customer, String amount, String interestRate) {
+        // 1. Get Customer object
+        Customer loanCustomer = loanService.getCustomer(customer);
+        //2. Create a new loan request
+        LoanRequest loanRequest = loanService.newLoanRequest(loanCustomer, new java.math.BigDecimal(amount), new java.math.BigDecimal(interestRate));
+        return "Operation processed successfully. Here are the details: " + loanRequest.toString();
+    }
+    
+    private String studyCredit(String loanRequestId) {
+        // Placeholder for studyCredit operation
+        return "Operation processed successfully.";
     }
 }
