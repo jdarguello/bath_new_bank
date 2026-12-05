@@ -162,11 +162,11 @@ public class LoanService implements LoanPaymentOperation, CustomerLoanOperations
 	}
 
 	private Long estimateLastLoanId() {
-		Long lastId = 0l;
+		// Highest existing ID + 1, so a new loan never reuses an existing ID
+		long lastId = 0L;
 		for (Customer customer : customers) {
-			List<LoanRequest> loanRequests = customer.getLoanRequests();
-			if (!loanRequests.isEmpty()) {
-				lastId += loanRequests.size();
+			for (LoanRequest loan : customer.getLoanRequests()) {
+				lastId = Math.max(lastId, loan.getLoanRequestId());
 			}
 		}
 		return lastId + 1;

@@ -89,6 +89,15 @@ public class LoanRequest {
 		this.currentDebt = currentDebt.subtract(Money.of(amount));
 	}
 
+	@Override
+	public String toString() {
+		String status = Boolean.TRUE.equals(pending)
+				? "Pending"
+				: Boolean.TRUE.equals(active) ? "Active" : Boolean.TRUE.equals(approved) ? "Closed" : "Rejected";
+		return "Loan " + loanRequestId + ": requested " + requestedAmount + ", current debt " + currentDebt
+				+ ", interest rate " + interestRate + "%, status " + status;
+	}
+
 	public void close() {
 		if (this.currentDebt.signum() == 0) {
 			this.active = false;

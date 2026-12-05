@@ -1,4 +1,5 @@
 package newbank.server.loans.models;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Customer {
@@ -20,13 +21,15 @@ public class Customer {
 	public Customer(Long customerId, String name) {
 		this.customerId = customerId;
 		this.name = name;
-		this.accounts = List.of();
-		this.loanRequests = List.of();
+		this.accounts = new ArrayList<>();
+		this.loanRequests = new ArrayList<>();
 	}
 
 	public Customer(newbank.server.Customer customer) {
 		this.customerId = (long) customer.getId();
 		this.name = customer.getFullName();
+		this.accounts = new ArrayList<>();
+		this.loanRequests = new ArrayList<>();
 
 		// Link customer's accounts
 		for (newbank.server.Account account : customer.getAccounts()) {
