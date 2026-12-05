@@ -25,6 +25,8 @@ public class Customer {
 		this.loanRequests = new ArrayList<>();
 	}
 
+	// a loans Customer made from a bank customer, with a copy of each of their
+	// accounts and no loans yet.
 	public Customer(newbank.server.Customer customer) {
 		this.customerId = (long) customer.getId();
 		this.name = customer.getFullName();
@@ -33,7 +35,7 @@ public class Customer {
 
 		// Link customer's accounts
 		for (newbank.server.Account account : customer.getAccounts()) {
-			this.accounts.add(new Account(account));
+			this.accounts.add(new Account(account, this));
 		}
 	}
 

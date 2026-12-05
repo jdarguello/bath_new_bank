@@ -28,7 +28,7 @@ public class LoanClientOperationsTests {
 	@BeforeEach
 	public void setUp() {
 		alice = new Customer(1L, "Alice Smith", "NI-AS-001", new ArrayList<>(), new ArrayList<>());
-		bankAlice = new newbank.server.Customer(1, "Alice Smith", null);
+		bankAlice = new newbank.server.Customer(1, "Alice Smith", "pw", "alice");
 
 		// Approved and active
 		alice.addLoanRequest(new LoanRequest(101L, alice, bd("1000.00"), bd("800.00"), bd("0.05"), true, true, false,
@@ -153,7 +153,7 @@ public class LoanClientOperationsTests {
 	public void requestOnlyAddsLoanToRequestingCustomer() {
 		Customer bob = new Customer(2L, "Bob Jones", "NI-BJ-002", new ArrayList<>(), new ArrayList<>());
 		LoanClientOperations twoCustomers = new LoanClientOperations(new ArrayList<>(List.of(alice, bob)));
-		newbank.server.Customer bankBob = new newbank.server.Customer(2, "Bob Jones", null);
+		newbank.server.Customer bankBob = new newbank.server.Customer(2, "Bob Jones", "pw", "bob");
 
 		twoCustomers.process(bankBob, cmd("LOANOPERATIONS", "request", "750", "3"));
 
@@ -177,7 +177,7 @@ public class LoanClientOperationsTests {
 		dave.addLoanRequest(new LoanRequest(2L, dave, bd("100.00"), bd("0.05")));
 		LoanClientOperations daveOps = new LoanClientOperations(new ArrayList<>(List.of(dave)));
 
-		daveOps.process(new newbank.server.Customer(4, "Dave Brown", null),
+		daveOps.process(new newbank.server.Customer(4, "Dave Brown", "pw", "dave"),
 				cmd("LOANOPERATIONS", "request", "500", "5"));
 
 		assertUniqueLoanIds(dave);
@@ -207,7 +207,7 @@ public class LoanClientOperationsTests {
 
 	@Test
 	public void requestRejectsUnknownCustomer() {
-		newbank.server.Customer stranger = new newbank.server.Customer(99, "Stranger", null);
+		newbank.server.Customer stranger = new newbank.server.Customer(99, "Stranger", "pw", "stranger");
 		assertRequestRejected(stranger, "1000", "5");
 	}
 

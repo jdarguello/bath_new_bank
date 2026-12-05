@@ -1,30 +1,51 @@
 package newbank.server;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.Getter;
+import lombok.NonNull;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+
 import java.util.ArrayList;
 
+@Getter
 public class Customer {
+
+	private static final Argon2PasswordEncoder PASSWORD_ENCODER = new Argon2PasswordEncoder(16, 32, 1, 19456, 2);
 
 	private ArrayList<Account> accounts;
 	private int id;
 	private String fullName;
-	private String password;
+	private String passwordHash;
+	private String username;
+	// staff can change account statuses but can't bank; REGISTER always creates
+	// customers
+	private Role role = Role.CUSTOMER;
 
-	// the only constructor: every customer must have an ID, so there's no empty
-	// Customer()
-	// (used by REGISTER, the test data, and when loading the customers file)
-	public Customer(int id, String fullName, String password) {
+	public enum Role {
+		CUSTOMER, STAFF
+	}
+
+	Customer() {
+
+	}
+
+	// Creates a customer with an ID and a hashed password.
+	// Jackson uses the empty constructor above to load saved customers.
+	public Customer(int id, String fullName, @NonNull String password, @NonNull String username) {
 		accounts = new ArrayList<>();
 		this.id = id;
 		this.fullName = fullName;
-		this.password = password;
+		this.passwordHash = PASSWORD_ENCODER.encode(password);
+		this.username = username;
 	}
 
-	public int getId() {
-		return id;
+	void setRole(Role role) {
+		this.role = java.util.Objects.requireNonNull(role);
 	}
 
-	public String getFullName() {
-		return fullName;
+	@JsonIgnore
+	public boolean isStaff() {
+		return role == Role.STAFF;
 	}
 
 	// true if the attempt matches this customer's password.
@@ -34,13 +55,16 @@ public class Customer {
 		if (attempt == null) {
 			return false;
 		}
-		String saved = (password == null) ? "" : password;
-		return saved.equals(attempt);
+		return PASSWORD_ENCODER.matches(attempt, passwordHash);
 	}
 
+	// closed accounts are left out; SHOWACCOUNTDETAILS still lists them
 	public String accountsToString() {
 		String s = "";
 		for (Account a : accounts) {
+			if (a.getStatus() == Account.Status.CLOSED) {
+				continue;
+			}
 			if (!s.isEmpty()) {
 				s += ", ";
 			}
@@ -84,26 +108,25 @@ public class Customer {
 		return false;
 	}
 
+	// the open account of this type, or the most recently opened closed one if
+	// there is no open account, or null if there is neither
 	public Account getAccount(String accountName) {
+		Account closed = null;
 		for (Account a : accounts) {
 			if (a.getAccountName().equalsIgnoreCase(accountName)) {
-				return a;
+				if (a.getStatus() != Account.Status.CLOSED) {
+					return a;
+				}
+				closed = a;
 			}
 		}
-		return null;
+		return closed;
 	}
 
+	// closed accounts don't count, so a customer can open that type again
 	public boolean hasAccountType(String accountType) {
-		return getAccount(accountType) != null;
+		Account account = getAccount(accountType);
+		return account != null && account.getStatus() != Account.Status.CLOSED;
 	}
 
-	// used when saving to the customers file; test customers have no password, so
-	// this can be null
-	public String getPassword() {
-		return password;
-	}
-
-	public ArrayList<Account> getAccounts() {
-		return accounts;
-	}
 }
