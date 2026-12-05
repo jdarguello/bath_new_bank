@@ -28,6 +28,8 @@ public class NewBank {
 	private int nextId = 1;
 	private final Clock clock;
 
+	private LoanClientOperations loanClientOperations;
+
 	// only these account types may be created with NEWACCOUNT
 	private static final String[] VALID_ACCOUNT_TYPES = {"Savings", "Cheque", "Investment"};
 
@@ -35,6 +37,7 @@ public class NewBank {
 	// temporary file
 	NewBank(String customersFile) {
 		this(customersFile, Clock.systemDefaultZone());
+		loanClientOperations = new LoanClientOperations();
 	}
 
 	NewBank(String customersFile, Clock clock) {
@@ -173,7 +176,6 @@ public class NewBank {
 			case "SHOWACTIVITY" :
 				return showActivity(customer, parts);
 			case "LOANOPERATIONS" :
-				LoanClientOperations loanClientOperations = new LoanClientOperations();
 				return loanClientOperations.process(customers.get(customer.getKey()), parts);
 			default :
 				return "FAIL: Unknown command";
