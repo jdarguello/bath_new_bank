@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashMap;
+
+import newbank.server.loans.client.LoanClientOperations;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
@@ -170,7 +173,8 @@ public class NewBank {
 			case "SHOWACTIVITY" :
 				return showActivity(customer, parts);
 			case "LOANOPERATIONS" :
-				return null;
+				LoanClientOperations loanClientOperations = new LoanClientOperations();
+				return loanClientOperations.process(customers.get(customer.getKey()), parts);
 			default :
 				return "FAIL: Unknown command";
 		}
